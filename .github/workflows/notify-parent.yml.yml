@@ -1,9 +1,8 @@
-# 子仓库中的 .github/workflows/notify-parent.yml
-name: Notify Parent Repository
+name: Trigger Parent Deploy
 
 on:
   push:
-    branches: [main] # 根据子仓库实际主分支修改
+    branches: [main]
 
 jobs:
   dispatch:
@@ -15,4 +14,3 @@ jobs:
           token: ${{ secrets.PARENT_REPO_PAT }}
           repository: ChineseYouth123/news
           event-type: submodule-updated
-          client-payload: '{"ref": "${{ github.ref }}", "sha": "${{ github.sha }}"}'
