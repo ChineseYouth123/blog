@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>抖音链接整理器 - 本地版</title>
+<style>
+:root{
+  --red:#C8102E; --red-dark:#A30D25; --red-deep:#7A1220;
+  --red-light:#FDE8EB; --red-lighter:#FEF2F3; --red-border:#F5C2C7;
+  --slate-800:#1e293b; --slate-700:#334155; --slate-600:#475569;
+  --slate-500:#64748b; --slate-400:#94a3b8; --slate-300:#cbd5e1;
+  --slate-200:#e2e8f0; --slate-100:#f1f5f9; --slate-50:#f8fafc;
+  --green:#059669; --green-bg:#d1fae5; --green-text:#047857;
+  --blue:#2563eb; --blue-bg:#dbeafe;
+  --orange:#d97706; --orange-bg:#fff7ed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#fdf8f8; min-height:100vh; color:var(--slate-700);
+  font-family:'Inter',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  padding:12px 12px 96px; -webkit-tap-highlight-color:transparent;
+}
+@media(min-width:640px){body{padding:16px 16px 96px}}
+@media(min-width:768px){body{padding:32px 32px 96px}}
+.app{max-width:1024px;margin:0 auto;position:relative}
+
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;font-size:14px;color:var(--slate-700);width:100%;outline:none}
+input[type=date]{cursor:pointer}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 12px;border-radius:12px;font-size:13px;font-weight:500;
+  white-space:nowrap;transition:all .2s;border:1px solid transparent;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-dark{background:var(--red-deep);color:#fff}
+.btn-dark:hover{background:#5e0e19}
+.btn-primary{background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(200,16,46,.25)}
+.btn-primary:hover{background:var(--red-dark)}
+.btn-white{background:#fff;border-color:var(--slate-200);color:var(--slate-700)}
+.btn-white:hover{background:var(--red-lighter)}
+.btn-ghost{background:transparent;color:var(--slate-600)}
+.btn-ghost:hover{background:var(--slate-100)}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-green{background:#059669;color:#fff}
+.btn-green:hover{background:#047857}
+.btn-block{width:100%}
+.icon-btn{
+  width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;color:var(--slate-400);transition:all .2s;
+}
+.icon-btn:hover{background:var(--red-light);color:var(--red)}
+.icon-btn.danger:hover{background:#fee2e2;color:#dc2626}
+
+header{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border:1px solid var(--red-border);border-radius:16px;
+  padding:14px;margin-bottom:20px;position:sticky;top:8px;z-index:40;
+}
+@media(min-width:640px){header{padding:20px;margin-bottom:32px;top:16px}}
+.header-row{display:flex;flex-direction:column;gap:12px}
+@media(min-width:1024px){.header-row{flex-direction:row;align-items:center;justify-content:space-between}}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center}
+@media(min-width:1024px){.brand{justify-content:flex-start}}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red),var(--red-deep));
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 4px 12px rgba(200,16,46,.25);
+}
+.brand h1{font-size:18px;font-weight:700;color:var(--slate-800);letter-spacing:-.3px}
+.brand p{font-size:11px;color:var(--slate-500);font-weight:500;margin-top:2px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;}
+@media(min-width:640px){.controls{display:flex;flex-wrap:wrap;gap:12px}}
+.controls .date-wrap{position:relative}
+.controls .date-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--slate-400);pointer-events:none;}
+.controls input[type=date]{
+  padding:8px 8px 8px 32px;background:var(--slate-50);
+  border:1px solid var(--slate-200);border-radius:12px;font-size:13px;font-weight:500;color:var(--slate-700);
+}
+.controls input[type=date]:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,16,46,.2)}
+.controls .shortcut-btn{grid-column:span 2}
+@media(min-width:640px){.controls .shortcut-btn{grid-column:auto;width:40px;height:40px}}
+
+.dropdown{position:relative}
+.dropdown-menu{
+  position:absolute;right:0;top:100%;margin-top:8px;width:180px;
+  background:#fff;border:1px solid var(--slate-100);border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:60;overflow:hidden;padding:4px 0;
+  animation:slideDown .2s ease-out;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.dropdown-menu button,.dropdown-menu label{
+  width:100%;padding:10px 16px;display:flex;align-items:center;gap:12px;
+  text-align:left;font-size:13px;font-weight:500;color:var(--slate-700);transition:background .15s;cursor:pointer;
+}
+.dropdown-menu button:hover,.dropdown-menu label:hover{background:var(--red-lighter)}
+.dropdown-menu input[type=file]{display:none}
+
+.empty{
+  background:#fff;border:1px solid var(--red-border);border-radius:24px;
+  padding:40px 24px;text-align:center;max-width:420px;margin:40px auto 0;
+}
+.empty-icon{
+  width:72px;height:72px;border-radius:50%;background:var(--red-light);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:rgba(200,16,46,.4);
+}
+.empty h3{font-size:18px;font-weight:700;color:var(--slate-800);margin-bottom:8px}
+.empty p{font-size:13px;color:var(--slate-500);line-height:1.6;margin-bottom:24px}
+
+.groups{display:flex;flex-direction:column;gap:16px}
+@media(min-width:640px){.groups{gap:32px}}
+.group-card{
+  background:#fff;border:1px solid var(--red-border);border-radius:16px;
+  overflow:hidden;transition:box-shadow .3s;
+}
+.group-card:hover{box-shadow:0 8px 24px rgba(200,16,46,.08)}
+.group-head{background:rgba(254,242,243,.6);border-bottom:1px solid var(--red-light);padding:12px;user-select:none;}
+@media(min-width:640px){.group-head{padding:16px 20px}}
+.group-head-row{display:flex;align-items:center;gap:8px;cursor:pointer}
+.group-head-actions{display:flex;align-items:center;gap:6px;margin-top:10px}
+@media(min-width:640px){.group-head{display:flex;align-items:center;justify-content:space-between}.group-head-actions{margin-top:0;margin-left:12px}}
+.drag-handle{color:var(--slate-300);padding:4px;border-radius:8px;cursor:grab;flex-shrink:0;touch-action:none;transition:color .2s;}
+.drag-handle:hover{color:var(--red);background:#fff}
+.drag-handle:active{cursor:grabbing}
+.chevron{color:var(--slate-400);transition:transform .3s;flex-shrink:0;display:flex}
+.chevron.collapsed{transform:rotate(-90deg)}
+.group-title{display:flex;align-items:center;gap:6px;min-width:0;flex:1;}
+.group-title .folder{font-size:20px}
+.group-title h2{font-size:16px;font-weight:700;color:var(--slate-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.count-badge{padding:2px 8px;background:var(--red-light);color:var(--red-dark);border-radius:999px;font-size:11px;font-weight:700;flex-shrink:0;}
+.group-body{padding:12px;background:#fff}
+@media(min-width:640px){.group-body{padding:20px}}
+.group-body.collapsed{display:none}
+
+.empty-links{
+  border:2px dashed var(--red-border);border-radius:12px;padding:32px 24px;
+  text-align:center;color:var(--slate-400);background:rgba(254,242,243,.4);cursor:pointer;transition:all .2s;
+}
+.empty-links:hover{border-color:rgba(200,16,46,.6);background:rgba(253,232,235,.4)}
+.empty-links .plus-circle{
+  width:48px;height:48px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px;
+  color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.empty-links p{font-size:13px;font-weight:500;color:var(--slate-600)}
+.empty-links small{font-size:11px;color:var(--slate-400);display:block;margin-top:4px}
+
+.links-list{display:flex;flex-direction:column;gap:10px}
+.link-card{
+  background:#fff;border:1px solid var(--slate-100);border-radius:12px;
+  padding:12px;display:flex;gap:10px;align-items:flex-start;transition:all .2s;position:relative;
+}
+@media(min-width:640px){.link-card{padding:16px;gap:16px}}
+.link-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(200,16,46,.08);border-color:var(--red-border);}
+.link-card .drag-handle{opacity:1;padding-top:4px}
+@media(min-width:640px){.link-card .drag-handle{opacity:0;transition:opacity .2s}.link-card:hover .drag-handle{opacity:1}}
+.link-content{flex:1;min-width:0}
+.link-title{
+  font-size:14px;font-weight:700;color:var(--slate-800);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+@media(min-width:640px){.link-title{font-size:15px}}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag-pill{
+  display:inline-flex;align-items:center;padding:2px 8px;
+  background:var(--red-light);color:var(--red-dark);border-radius:6px;
+  font-size:11px;font-weight:500;border:1px solid var(--red-border);
+}
+.link-url{
+  display:inline-block;margin-top:8px;font-size:11px;font-family:monospace;
+  color:var(--slate-500);background:var(--slate-50);padding:4px 8px;
+  border-radius:6px;border:1px solid var(--slate-100);word-break:break-all;text-decoration:none;max-width:100%;
+}
+.link-url:hover{color:var(--red)}
+.link-note{
+  font-size:12px;color:var(--slate-500);background:var(--slate-50);
+  padding:8px 10px;border-radius:8px;border:1px solid var(--slate-100);
+  margin-top:8px;white-space:pre-wrap;line-height:1.5;
+}
+.link-actions{display:flex;align-items:center;gap:4px;margin-top:12px;padding-top:8px;border-top:1px solid var(--slate-50);}
+.link-actions button,.link-actions a{
+  height:32px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;
+  color:var(--slate-500);border-radius:8px;font-size:12px;transition:all .2s;text-decoration:none;
+}
+.link-actions button:hover{background:var(--red-light);color:var(--red)}
+.link-actions .copy:hover{background:var(--green-bg);color:var(--green-text)}
+.link-actions .del:hover{background:#fee2e2;color:#dc2626}
+.link-actions .open{margin-left:auto}
+.link-actions .open:hover{background:var(--red-light);color:var(--red-dark)}
+.link-actions .label{display:none}
+@media(min-width:640px){.link-actions .label{display:inline}}
+
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;
+  animation:fadeIn .2s ease-out;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,.2);
+  width:100%;max-width:400px;padding:20px;border:1px solid var(--slate-100);
+  animation:slideUp .3s cubic-bezier(.16,1,.3,1);max-height:92dvh;display:flex;flex-direction:column;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal.wide{max-width:520px}
+.modal-head{padding-bottom:12px;border-bottom:1px solid var(--slate-100);margin-bottom:16px}
+.modal-head h3{font-size:18px;font-weight:700;color:var(--slate-800)}
+.modal-body{overflow-y:auto;flex:1;padding-bottom:4px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:12px;border-top:1px solid var(--slate-100);}
+@media(max-width:640px){.modal-foot button{flex:1}}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:var(--slate-500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.form-group input[type=text],.form-group input[type=url]{padding:10px 12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:12px;}
+.form-group input:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,16,46,.2)}
+.form-group textarea{padding:10px 12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:12px;resize:none;font-size:13px;}
+.form-group textarea:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,16,46,.2)}
+.parse-box{background:var(--red-lighter);border:1px solid var(--red-light);border-radius:12px;padding:12px;}
+.parse-box label{font-size:11px;font-weight:600;color:var(--red-deep);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.parse-box textarea{background:#fff;border:1px solid var(--red-border);}
+.parse-box textarea:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,16,46,.2)}
+.parse-box .batch-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--red-light);}
+.parse-box .batch-section label{color:var(--red-deep)}
+.tag-editor{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--slate-200);border-radius:12px;background:var(--slate-50);min-height:44px;}
+.tag-editor .empty-hint{font-size:12px;color:var(--slate-400);font-style:italic;align-self:center}
+.tag-editor .tag-item{background:var(--red-light);color:var(--red-dark);padding:4px 8px;border-radius:8px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--red-border);}
+.tag-editor .tag-item button{color:var(--red-dark);display:flex}
+.tag-editor .tag-item button:hover{color:#dc2626}
+.export-ext{padding:10px 12px;background:var(--red-light);color:var(--red-dark);border-radius:12px;font-family:monospace;font-size:13px;border:1px solid var(--red-border);}
+.form-row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.form-row{grid-template-columns:1fr 1fr}}
+
+.confirm-modal{text-align:center}
+.confirm-icon{width:48px;height:48px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#dc2626;}
+.confirm-modal h3{font-size:16px;font-weight:700;color:var(--slate-800);margin-bottom:8px}
+.confirm-modal p{font-size:13px;color:var(--slate-500);line-height:1.6;margin-bottom:20px}
+
+.shortcut-list{display:flex;flex-direction:column;gap:2px}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--slate-100);font-size:13px;}
+.shortcut-row:last-child{border-bottom:none}
+.shortcut-row .desc{color:var(--slate-600)}
+.shortcut-keys{display:flex;gap:4px}
+kbd{padding:4px 8px;background:var(--slate-100);border:1px solid var(--slate-200);border-radius:6px;font-family:monospace;font-size:11px;color:var(--slate-600);}
+
+.toast-container{position:fixed;top:16px;right:16px;left:16px;z-index:70;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+@media(min-width:640px){.toast-container{left:auto;right:24px;top:24px;max-width:360px}}
+.toast{background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:12px;display:flex;align-items:center;gap:10px;border-left:4px solid var(--red);pointer-events:auto;animation:toastIn .3s ease-out;}
+.toast.success{border-left-color:var(--green)}
+.toast.error{border-left-color:#dc2626}
+.toast.info{border-left-color:var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.toast.success .toast-icon{background:var(--green-bg);color:var(--green-text)}
+.toast.error .toast-icon{background:#fee2e2;color:#dc2626}
+.toast.info .toast-icon{background:var(--blue-bg);color:var(--blue)}
+.toast-content{flex:1;min-width:0}
+.toast-content strong{display:block;font-size:13px;color:var(--slate-800)}
+.toast-content small{font-size:11px;color:var(--slate-500);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast-close{color:var(--slate-400);display:flex;padding:4px}
+.toast-close:hover{color:var(--slate-600)}
+
+.dragging{opacity:.4}
+.drag-over{border:2px dashed var(--red)!important;background:var(--red-light)}
+
+.ai-fab-wrapper{position:fixed;bottom:24px;right:24px;z-index:100;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px;}
+.ai-fab{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(79,70,229,0.4);cursor:pointer;transition:all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);border:none;}
+.ai-fab:hover{transform:scale(1.1) rotate(15deg);box-shadow:0 12px 32px rgba(79,70,229,0.5);}
+.ai-fab.active{transform:rotate(45deg);background:var(--slate-800);}
+.ai-menu{display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(20px) scale(0.9);transition:all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);pointer-events:none;}
+.ai-menu.open{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;}
+.ai-item{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.1);border:1px solid rgba(255,255,255,0.2);cursor:pointer;transition:all 0.2s;white-space:nowrap;text-decoration:none;color:var(--slate-700);font-weight:600;font-size:14px;}
+.ai-item:hover{transform:translateX(-4px);background:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+.ai-item img{width:24px;height:24px;border-radius:6px;object-fit:cover;}
+.ai-item span{background:linear-gradient(90deg,#4f46e5,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+const Icon = {
+  play: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><defs><mask id="yesicon-line-md-tiktok-SVGgMs3O0ng"><path fill="#fff" d="M16.6 5.82c-0.68 -0.78 -1.06 -1.78 -1.06 -2.82h-3.09v12.4c-0.02 0.67 -0.31 1.31 -0.79 1.77c-0.48 0.47 -1.13 0.73 -1.8 0.73c-1.42 0 -2.6 -1.16 -2.6 -2.6c0 -1.72 1.66 -3.01 3.37 -2.48v-3.16c-3.45 -0.46 -6.47 2.22 -6.47 5.64c0 3.33 2.76 5.7 5.69 5.7c3.14 0 5.69 -2.55 5.69 -5.7v-6.29c1.25 0.9 2.76 1.38 4.3 1.38v-3.09c0 0 -1.88 0.09 -3.24 -1.48Z"/><g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path stroke-dasharray="36" d="M11 11h-1c-2.21 0 -4.5 1.79 -4.5 4c0 2.21 1.5 4.5 4.5 4.5c2.21 0 4 -2.29 4 -4.5v-12.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="72;36"/></path><path stroke-dasharray="10" stroke-dashoffset="20" d="M18 2.5v8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.1s" to="10"/></path></g></mask></defs><path fill="currentColor" d="M0 0h24v24H0z" mask="url(#yesicon-line-md-tiktok-SVGgMs3O0ng)"/></svg>`,
+  plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  database: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+  chevronDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+  share: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+  keyboard: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>`,
+  calendar: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  grip: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`,
+  eraser: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8l9.2-9.2c.8-.8 2-.8 2.8 0l5.8 5.8c.8.8.8 2 0 2.8L13 20"/></svg>`,
+  pen: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  external: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  link: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  upload: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  file: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  mindmap: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 14v4M12 10V6M10 12H6M14 12h4"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="20" r="2"/></svg>`,
+  check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>`,
+  error: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+  info: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+  close: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  warning: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  folder: `📁`,
+  magic: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>`,
+  layers: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  bolt: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  ai: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065"/><path d="M9 14v-2.5a1.5 1.5 0 0 1 3 0V14m-3-1h3m3-3v4"/></g></svg>`
+};
+
+const state = {
+  groups: [], globalDocDate: new Date().toISOString().split('T')[0],
+  showAddGroupModal: false, showEditGroupModal: false,
+  showAddLinkModal: false, showEditLinkModal: false,
+  showConfirmModal: false, showExportModal: false, showShortcutsModal: false,
+  dropdowns: { backup: false, export: false },
+  currentGroup: { id: null, name: '' },
+  currentLink: { id: null, groupId: null, title: '', url: '', note: '', tags: [], rawInput: '', rawText: '' },
+  batchInput: '', confirmMessage: '', deleteAction: null,
+  exportFormat: 'json', exportFilename: '', aiMenuOpen: false
+};
+
+const generateId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const escapeHtml = (s) => (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeAttr = (s) => (s || '').toString().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function parseDouyinEntry(entry) {
+  const text = (entry || '').trim();
+  if (!text) return { title: '', tags: [], url: '', rawText: '' };
+  const TAG_RE = /#\s*([^\s#]+)/g;
+  const urlMatch = text.match(/https?:\/\/v\.douyin\.com\/[^\s，。、；：！？]+/);
+  const url = urlMatch ? urlMatch[0].replace(/[.,;:!?]+$/, '') : '';
+  const tags = [...new Set([...text.matchAll(TAG_RE)].map(m => m[1].replace(/[，。、；：！？.,;:!?]+$/, '').replace(/\.{3,}$/, '').trim()).filter(t => t.length > 0))];
+  const tokens = text.replace(/https?:\/\/v\.douyin\.com\/\S+/g, ' ').replace(TAG_RE, ' ').replace(/复制此链接[^\n]*/g, ' ').replace(/复制打开抖音，看看【[^】]*】/g, ' ').split(/\s+/).filter(Boolean);
+  const isTitleStart = (t) => /[\u4e00-\u9fa5]/.test(t) || /^@/.test(t);
+  const startIdx = tokens.findIndex(isTitleStart);
+  let title = startIdx >= 0 ? tokens.slice(startIdx).join(' ') : '';
+  title = title.replace(/\s+\.{3,}\s*$/g, '').replace(/\s+/g, ' ').trim();
+  if (!title && url) title = '未命名链接';
+  return { title, tags, url, rawText: text };
+}
+
+function parseDouyinData(dataText) {
+  if (!dataText || !dataText.trim()) return [];
+  return dataText.trim().split(/\n\s*\n/).filter(e => e.trim()).map(parseDouyinEntry).filter(r => r.url);
+}
+
+function normalizeLink(l) {
+  return { id: l.id ? String(l.id) : generateId(), title: (l.title || '未命名链接').toString().trim(), url: (l.url || '').toString().trim(), note: (l.note || '').toString(), tags: Array.isArray(l.tags) ? l.tags.filter(t => t && t.toString().trim()) : [], createdAt: l.createdAt || new Date().toISOString(), rawText: l.rawText || '' };
+}
+
+function normalizeGroups(arr) {
+  return arr.filter(g => g && g.id && g.name).map(g => ({ id: g.id.toString(), createdAt: g.createdAt || new Date().toISOString(), name: g.name.toString().trim() || '未命名分组', collapsed: g.collapsed !== undefined ? g.collapsed : true, links: Array.isArray(g.links) ? g.links.map(normalizeLink) : [] }));
+}
+
+const sortByCreatedAt = (list) => list.sort((a, b) => (new Date(a.createdAt||0).getTime()) - (new Date(b.createdAt||0).getTime()));
+const sortAll = () => { state.groups.forEach(g => { if (Array.isArray(g.links)) g.links = sortByCreatedAt(g.links); }); state.groups = sortByCreatedAt(state.groups); };
+const saveToStorage = () => localStorage.setItem('douyin_links_pro_data_v2', JSON.stringify({ version: '2.0', docDate: state.globalDocDate, groups: state.groups }));
+
+const loadFromStorage = () => {
+  const raw = localStorage.getItem('douyin_links_pro_data_v2');
+  if (raw) { try { const data = JSON.parse(raw); state.globalDocDate = data.docDate || new Date().toISOString().split('T')[0]; state.groups = Array.isArray(data.groups) ? normalizeGroups(data.groups) : []; if (!state.groups.length) initDefaultGroups(); else sortAll(); return; } catch {} }
+  initDefaultGroups();
+};
+
+const initDefaultGroups = () => {
+  const base = Date.now(); state.globalDocDate = new Date().toISOString().split('T')[0];
+  state.groups = ['美食探店', '影视解说', '科技数码', '游戏娱乐'].map((name, i) => ({ id: generateId(), name, collapsed: true, links: [], createdAt: new Date(base + i * 1000).toISOString() }));
+  saveToStorage();
+};
+
+let toastSeq = 0;
+function showToast(title, message, type = 'success') {
+  const container = document.getElementById('toast-container'); const id = 'toast-' + (++toastSeq);
+  const icon = type === 'success' ? Icon.check : type === 'error' ? Icon.error : Icon.info;
+  const el = document.createElement('div'); el.className = 'toast ' + type; el.id = id;
+  el.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-content"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(message)}</small></div><button class="toast-close" onclick="removeToast('${id}')">${Icon.close}</button>`;
+  container.appendChild(el); setTimeout(() => removeToast(id), 3000);
+}
+function removeToast(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+const appEl = document.getElementById('app');
+
+function render() {
+  const { groups, globalDocDate, dropdowns, aiMenuOpen } = state;
+  appEl.innerHTML = `
+    <header><div class="header-row"><div class="brand"><div class="brand-logo">${Icon.play}</div><div><h1>抖音链接整理器</h1><p>智能解析 · 拖拽管理 · 多维导出</p></div></div>
+    <div class="controls"><div class="date-wrap">${Icon.calendar}<input type="date" id="docDate" value="${escapeAttr(globalDocDate)}" title="设置当前文档的基准日期"></div>
+    <button class="btn btn-dark" data-action="add-group">${Icon.plus}新建分组</button>
+    <div class="dropdown" data-dropdown="backup"><button class="btn btn-white" data-action="toggle-backup">${Icon.database}备份${Icon.chevronDown}</button>${dropdowns.backup ? `<div class="dropdown-menu"><label>${Icon.upload}<span>导入 JSON</span><input type="file" id="importFile" accept=".json"></label><button data-action="export-json">${Icon.download}<span>导出 JSON</span></button></div>` : ''}</div>
+    <div class="dropdown" data-dropdown="export"><button class="btn btn-primary" data-action="toggle-export">${Icon.share}导出${Icon.chevronDown}</button>${dropdowns.export ? `<div class="dropdown-menu"><button data-action="export-md">${Icon.file}<span>Markdown 表格</span></button><button data-action="export-smm">${Icon.mindmap}<span>思维导图 (.smm)</span></button></div>` : ''}</div>
+    <button class="btn btn-white shortcut-btn" data-action="show-shortcuts" title="快捷键说明">${Icon.keyboard}</button></div></div></header>
+    ${groups.length === 0 ? `<div class="empty"><div class="empty-icon">${Icon.folder}</div><h3>还没有分组</h3><p>点击右上角"新建分组"开始整理你的抖音收藏。<br>数据会自动保存在浏览器本地。</p><button class="btn btn-primary" data-action="add-group">${Icon.plus}创建第一个分组</button></div>` : `<div class="groups" id="groups-container">${groups.map(g => renderGroup(g)).join('')}</div>`}
+    ${renderModals()}
+    <div class="ai-fab-wrapper"><button class="ai-fab ${aiMenuOpen ? 'active' : ''}" data-action="toggle-ai-menu" title="AI 助手">${aiMenuOpen ? Icon.close : Icon.ai}</button><div class="ai-menu ${aiMenuOpen ? 'open' : ''}"><a href="https://chat.deepseek.com/" target="_blank" class="ai-item"><span>DeepSeek</span></a><a href="https://tongyi.aliyun.com/qianwen/" target="_blank" class="ai-item"><span>通义千问</span></a></div></div>`;
+  
+  bindEvents();
+  initSortable();
+}
+
+function renderGroup(group) {
+  return `<div class="group-card" data-group-id="${escapeAttr(group.id)}"><div class="group-head"><div class="group-head-row" data-action="toggle-collapse" data-gid="${escapeAttr(group.id)}"><div class="drag-handle" data-drag="group">${Icon.grip}</div><div class="chevron ${group.collapsed ? 'collapsed' : ''}">${Icon.chevronDown}</div><div class="group-title"><span class="folder">${Icon.folder}</span><h2>${escapeHtml(group.name)}</h2><span class="count-badge">${group.links.length}</span></div></div><div class="group-head-actions">${group.links.length > 0 ? `<button class="icon-btn" data-action="clear-group" data-gid="${escapeAttr(group.id)}" title="清空分组">${Icon.eraser}</button>` : ''}<button class="icon-btn" data-action="edit-group" data-gid="${escapeAttr(group.id)}" title="编辑">${Icon.pen}</button><button class="icon-btn danger" data-action="delete-group" data-gid="${escapeAttr(group.id)}" title="删除">${Icon.trash}</button><button class="btn btn-primary" style="padding:6px 12px;font-size:12px" data-action="add-link" data-gid="${escapeAttr(group.id)}">${Icon.plus}添加</button></div></div><div class="group-body ${group.collapsed ? 'collapsed' : ''}">${group.links.length === 0 ? `<div class="empty-links" data-action="add-link" data-gid="${escapeAttr(group.id)}"><div class="plus-circle">${Icon.plus}</div><p>该分组暂无链接</p><small>点击此处快速添加</small></div>` : `<div class="links-list" id="links-${escapeAttr(group.id)}" data-group-id="${escapeAttr(group.id)}">${group.links.map(l => renderLink(group.id, l)).join('')}</div>`}</div></div>`;
+}
+
+function renderLink(gid, link) {
+  return `<div class="link-card" data-link-id="${escapeAttr(link.id)}" data-gid="${escapeAttr(gid)}"><div class="drag-handle" data-drag="link">${Icon.grip}</div><div class="link-content"><h3 class="link-title">${escapeHtml(link.title)}</h3>${link.tags && link.tags.length ? `<div class="tags">${link.tags.map(t => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}<a class="link-url" href="${escapeAttr(link.url)}" target="_blank">${Icon.link} ${escapeHtml(link.url)}</a>${link.note ? `<p class="link-note">${escapeHtml(link.note)}</p>` : ''}<div class="link-actions"><button class="copy" data-action="copy-link" data-gid="${escapeAttr(gid)}" data-lid="${escapeAttr(link.id)}">${Icon.copy}<span class="label">复制</span></button><button data-action="edit-link" data-gid="${escapeAttr(gid)}" data-lid="${escapeAttr(link.id)}">${Icon.pen}<span class="label">编辑</span></button><button class="del" data-action="delete-link" data-gid="${escapeAttr(gid)}" data-lid="${escapeAttr(link.id)}">${Icon.trash}<span class="label">删除</span></button><a class="open" href="${escapeAttr(link.url)}" target="_blank">${Icon.external}<span class="label">打开</span></a></div></div></div>`;
+}
+
+function renderModals() {
+  let html = '';
+  // 【关键修复】在 .modal 上添加 onclick="event.stopPropagation()" 防止点击内部关闭
+  // 同时配合 JS 中的直接事件绑定，确保按钮功能正常
+  if (state.showAddGroupModal || state.showEditGroupModal) {
+    html += `<div class="modal-overlay" data-action="close-group-modal"><div class="modal" onclick="event.stopPropagation()"><div class="modal-head"><h3>${state.showAddGroupModal ? '新建分组' : '编辑分组'}</h3></div><div class="form-group"><label>分组名称</label><input type="text" id="groupNameInput" value="${escapeAttr(state.currentGroup.name)}" placeholder="例如：美食探店、科技数码..."></div><div class="modal-foot"><button class="btn btn-ghost" data-action="close-group-modal">取消 <kbd>Esc</kbd></button><button class="btn btn-primary" data-action="save-group">保存 <kbd>↵</kbd></button></div></div></div>`;
+  }
+  if (state.showAddLinkModal || state.showEditLinkModal) {
+    html += `<div class="modal-overlay" data-action="close-link-modal"><div class="modal wide" onclick="event.stopPropagation()"><div class="modal-head"><h3>${state.showAddLinkModal ? '添加链接' : '编辑链接'}</h3></div><div class="modal-body"><div class="parse-box"><label>${Icon.magic} 智能解析区</label><textarea id="rawInputRef" rows="3" placeholder="粘贴单条抖音分享文案...">${escapeHtml(state.currentLink.rawInput)}</textarea>${state.showAddLinkModal ? `<div class="batch-section"><label>${Icon.layers} 批量解析（空行分隔）</label><textarea id="batchInput" rows="3" placeholder="粘贴多条抖音分享文案...">${escapeHtml(state.batchInput)}</textarea><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary" style="padding:6px 12px;font-size:12px" data-action="batch-parse">${Icon.bolt}批量解析并入库</button></div></div>` : ''}</div><div class="form-row" style="margin-top:16px"><div class="form-group"><label>标题</label><input type="text" id="linkTitle" value="${escapeAttr(state.currentLink.title)}" placeholder="自动解析或手动输入"></div><div class="form-group"><label>链接地址</label><input type="url" id="linkUrl" value="${escapeAttr(state.currentLink.url)}" placeholder="https://v.douyin.com/..."></div></div><div class="form-group"><label>标签</label><div class="tag-editor">${state.currentLink.tags.length ? state.currentLink.tags.map((t, i) => `<span class="tag-item">#${escapeHtml(t)}<button data-action="remove-tag" data-idx="${i}">${Icon.close}</button></span>`).join('') : `<span class="empty-hint">从上方文案自动解析...</span>`}</div></div><div class="form-group"><label>备注</label><textarea id="linkNote" rows="2" placeholder="个人心得、观看笔记等...">${escapeHtml(state.currentLink.note)}</textarea></div></div><div class="modal-foot"><button class="btn btn-ghost" data-action="close-link-modal">取消 <kbd>Esc</kbd></button><button class="btn btn-primary" data-action="save-link">保存 <kbd>⌘↵</kbd></button></div></div></div>`;
+  }
+  if (state.showExportModal) {
+    html += `<div class="modal-overlay" data-action="close-export-modal"><div class="modal" onclick="event.stopPropagation()"><div class="modal-head"><h3>导出配置</h3></div><div class="form-group"><label>文件名</label><div style="display:flex;gap:8px"><input type="text" id="exportFilename" value="${escapeAttr(state.exportFilename)}" placeholder="douyin-links"><span class="export-ext">.${state.exportFormat}</span></div><p style="font-size:11px;color:var(--slate-400);margin-top:8px">将导出 ${state.groups.reduce((s,g)=>s+g.links.length,0)} 个链接</p></div><div class="modal-foot"><button class="btn btn-ghost" data-action="close-export-modal">取消 <kbd>Esc</kbd></button><button class="btn btn-green" data-action="execute-export">${Icon.download}确认导出</button></div></div></div>`;
+  }
+  if (state.showConfirmModal) {
+    html += `<div class="modal-overlay" data-action="close-confirm-modal"><div class="modal confirm-modal" onclick="event.stopPropagation()"><div class="confirm-icon">${Icon.warning}</div><h3>确认操作</h3><p>${escapeHtml(state.confirmMessage)}</p><div class="modal-foot" style="justify-content:center"><button class="btn btn-ghost" data-action="close-confirm-modal">取消 <kbd>Esc</kbd></button><button class="btn btn-danger" data-action="execute-delete">确认 <kbd>↵</kbd></button></div></div></div>`;
+  }
+  if (state.showShortcutsModal) {
+    html += `<div class="modal-overlay" data-action="close-shortcuts-modal"><div class="modal" onclick="event.stopPropagation()"><div class="modal-head" style="display:flex;justify-content:space-between;align-items:center"><h3>${Icon.keyboard} 快捷键说明</h3><button class="icon-btn" data-action="close-shortcuts-modal">${Icon.close}</button></div><div class="shortcut-list"><div class="shortcut-row"><span class="desc">关闭当前弹窗</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div><div class="shortcut-row"><span class="desc">新建分组</span><span class="shortcut-keys"><kbd>Ctrl/⌘ + [</kbd></span></div><div class="shortcut-row"><span class="desc">确认保存</span><span class="shortcut-keys"><kbd>Enter</kbd></span></div></div><div class="modal-foot" style="justify-content:flex-end"><button class="btn btn-primary" data-action="close-shortcuts-modal">知道了</button></div></div></div>`;
+  }
+  return html;
+}
+
+// 【核心修复】统一处理 Action 的函数
+function handleAction(action, target) {
+  const gid = target?.dataset?.gid;
+  const lid = target?.dataset?.lid;
+  const idx = target?.dataset?.idx;
+
+  switch (action) {
+    case 'add-group': openAddGroupModal(); break;
+    case 'toggle-backup': state.dropdowns.backup = !state.dropdowns.backup; state.dropdowns.export = false; state.aiMenuOpen = false; render(); break;
+    case 'toggle-export': state.dropdowns.export = !state.dropdowns.export; state.dropdowns.backup = false; state.aiMenuOpen = false; render(); break;
+    case 'toggle-ai-menu': state.aiMenuOpen = !state.aiMenuOpen; state.dropdowns.backup = false; state.dropdowns.export = false; render(); break;
+    case 'export-json': openExportModal('json'); break;
+    case 'export-md': openExportModal('md'); break;
+    case 'export-smm': openExportModal('smm'); break;
+    case 'show-shortcuts': state.showShortcutsModal = true; render(); break;
+    case 'close-shortcuts-modal': state.showShortcutsModal = false; render(); break;
+    case 'toggle-collapse': toggleGroupCollapse(gid); break;
+    case 'clear-group': confirmClearGroup(gid); break;
+    case 'edit-group': openEditGroupModal(gid); break;
+    case 'delete-group': confirmDeleteGroup(gid); break;
+    case 'add-link': openAddLinkModal(gid); break;
+    case 'copy-link': copyLink(gid, lid); break;
+    case 'edit-link': openEditLinkModal(gid, lid); break;
+    case 'delete-link': confirmDeleteLink(gid, lid); break;
+    case 'close-group-modal': closeGroupModal(); break;
+    case 'save-group': saveGroup(); break;
+    case 'close-link-modal': closeLinkModal(); break;
+    case 'save-link': saveLink(); break;
+    case 'batch-parse': batchParseCurrentGroup(); break;
+    case 'remove-tag': removeTag(parseInt(idx)); break;
+    case 'close-export-modal': state.showExportModal = false; render(); break;
+    case 'execute-export': executeExport(); break;
+    case 'close-confirm-modal': state.showConfirmModal = false; state.deleteAction = null; render(); break;
+    case 'execute-delete': executeDelete(); break;
+  }
+}
+
+function bindEvents() {
+  const dateEl = document.getElementById('docDate');
+  if (dateEl) dateEl.addEventListener('change', (e) => { state.globalDocDate = e.target.value; saveToStorage(); });
+
+  // 输入框绑定
+  const inputs = { groupNameInput: v => state.currentGroup.name = v, rawInputRef: v => { state.currentLink.rawInput = v; autoParse(); updateLinkFormUI(); }, batchInput: v => state.batchInput = v, linkTitle: v => state.currentLink.title = v, linkUrl: v => state.currentLink.url = v, linkNote: v => state.currentLink.note = v, exportFilename: v => state.exportFilename = v };
+  Object.entries(inputs).forEach(([id, setter]) => { const el = document.getElementById(id); if (el) el.addEventListener('input', e => setter(e.target.value)); });
+  
+  const importFile = document.getElementById('importFile');
+  if (importFile) importFile.addEventListener('change', importData);
+
+  // 【核心修复】直接绑定所有 data-action 元素，避免被 stopPropagation 拦截
+  document.querySelectorAll('[data-action]').forEach(el => {
+    // 移除旧监听器防止重复（通过克隆节点替换太昂贵，这里用标记法）
+    if (!el.__actionBound) {
+      el.__actionBound = true;
+      el.addEventListener('click', (e) => {
+        e.preventDefault(); // 防止表单提交或链接跳转
+        handleAction(el.dataset.action, el);
+      });
+    }
+  });
+
+  // 全局点击仅用于关闭下拉菜单和遮罩层关闭
+  if (!window.__globalClickBound) {
+    window.__globalClickBound = true;
+    document.addEventListener('click', (e) => {
+      // 1. 处理遮罩层点击关闭
+      // 由于 modal 上有 stopPropagation，这里收到的 overlay 点击一定是点在空白处
+      const overlay = e.target.closest('.modal-overlay');
+      if (overlay && !e.target.closest('.modal')) {
+        handleAction(overlay.dataset.action, overlay);
+        return;
+      }
+
+      // 2. 处理外部点击关闭下拉菜单
+      if (!e.target.closest('[data-dropdown]') && !e.target.closest('.ai-fab-wrapper')) {
+        if (state.dropdowns.backup || state.dropdowns.export || state.aiMenuOpen) {
+          state.dropdowns.backup = false; state.dropdowns.export = false; state.aiMenuOpen = false;
+          render();
+        }
+      }
+    });
+  }
+}
+
+function updateLinkFormUI() {
+  const t = document.getElementById('linkTitle'); if (t) t.value = state.currentLink.title;
+  const u = document.getElementById('linkUrl'); if (u) u.value = state.currentLink.url;
+  const tagEditor = document.querySelector('.tag-editor');
+  if (tagEditor) {
+    tagEditor.innerHTML = state.currentLink.tags.length
+      ? state.currentLink.tags.map((t, i) => `<span class="tag-item">#${escapeHtml(t)}<button data-action="remove-tag" data-idx="${i}">${Icon.close}</button></span>`).join('')
+      : `<span class="empty-hint">从上方文案自动解析...</span>`;
+    // 重新绑定新生成的删除标签按钮
+    tagEditor.querySelectorAll('[data-action]').forEach(el => {
+      if (!el.__actionBound) {
+        el.__actionBound = true;
+        el.addEventListener('click', (e) => { e.preventDefault(); handleAction(el.dataset.action, el); });
+      }
+    });
+  }
+}
+
+// ==================== 业务逻辑 ====================
+function openAddGroupModal() { state.currentGroup = { id: null, name: '' }; state.showAddGroupModal = true; render(); focusFirstInput('group'); }
+function openEditGroupModal(gid) { const g = state.groups.find(x => x.id === gid); if (!g) return; state.currentGroup = { id: g.id, name: g.name }; state.showEditGroupModal = true; render(); focusFirstInput('group'); }
+function closeGroupModal() { state.showAddGroupModal = false; state.showEditGroupModal = false; state.currentGroup = { id: null, name: '' }; render(); }
+function saveGroup() {
+  const name = state.currentGroup.name.trim();
+  if (!name) { showToast('错误', '请输入分组名称', 'error'); return; }
+  if (state.currentGroup.id) { const g = state.groups.find(x => x.id === state.currentGroup.id); if (g) { g.name = name; showToast('成功', '分组已更新'); } }
+  else { state.groups.push({ id: generateId(), name, collapsed: true, links: [], createdAt: new Date().toISOString() }); sortAll(); showToast('成功', '分组已创建'); }
+  saveToStorage(); closeGroupModal();
+}
+function confirmDeleteGroup(gid) { const g = state.groups.find(x => x.id === gid); if (!g) return; state.confirmMessage = `确定要删除分组"${g.name}"吗？该分组下的 ${g.links.length} 条链接也将被删除。`; state.deleteAction = () => { const idx = state.groups.findIndex(x => x.id === gid); if (idx > -1) { state.groups.splice(idx, 1); saveToStorage(); showToast('成功', '分组已删除'); render(); } }; state.showConfirmModal = true; render(); }
+function confirmClearGroup(gid) { const g = state.groups.find(x => x.id === gid); if (!g) return; state.confirmMessage = `确定要清空分组"${g.name}"下的所有 ${g.links.length} 条链接吗？`; state.deleteAction = () => { const gRef = state.groups.find(x => x.id === gid); if (gRef) { gRef.links = []; saveToStorage(); showToast('成功', '分组已清空'); render(); } }; state.showConfirmModal = true; render(); }
+function openAddLinkModal(gid) { state.currentLink = { id: null, groupId: gid, title: '', url: '', note: '', tags: [], rawInput: '', rawText: '' }; state.batchInput = ''; state.showAddLinkModal = true; render(); focusFirstInput('link'); }
+function openEditLinkModal(gid, lid) { const g = state.groups.find(x => x.id === gid); if (!g) return; const l = g.links.find(x => String(x.id) === String(lid)); if (!l) return; state.currentLink = { id: l.id, groupId: gid, title: l.title, url: l.url, note: l.note || '', tags: [...(l.tags || [])], rawInput: l.rawText || '', rawText: l.rawText || '' }; state.showEditLinkModal = true; render(); focusFirstInput('link'); }
+function closeLinkModal() { state.showAddLinkModal = false; state.showEditLinkModal = false; state.currentLink = { id: null, groupId: null, title: '', url: '', note: '', tags: [], rawInput: '', rawText: '' }; state.batchInput = ''; render(); }
+function saveLink() {
+  const title = state.currentLink.title.trim(); const url = state.currentLink.url.trim();
+  if (!title || !url) { showToast('错误', '请填写标题和链接地址', 'error'); return; }
+  const g = state.groups.find(x => x.id === state.currentLink.groupId); if (!g) return;
+  const dup = g.links.find(l => l.url === url && String(l.id) !== String(state.currentLink.id));
+  if (dup) { showToast('提示', '该分组已存在相同链接', 'info'); return; }
+  const data = { id: state.currentLink.id || generateId(), title, url, note: state.currentLink.note.trim(), tags: [...state.currentLink.tags], rawText: state.currentLink.rawText || state.currentLink.rawInput || '', createdAt: new Date().toISOString() };
+  if (state.currentLink.id) { const idx = g.links.findIndex(l => String(l.id) === String(state.currentLink.id)); if (idx > -1) { g.links[idx] = data; showToast('成功', '链接已更新'); } }
+  else { g.links.push(data); g.links = sortByCreatedAt(g.links); g.collapsed = false; showToast('成功', '链接已添加'); }
+  saveToStorage(); closeLinkModal();
+}
+function batchParseCurrentGroup() {
+  const raw = state.batchInput; if (!raw || !raw.trim()) { showToast('错误', '请粘贴文案', 'error'); return; }
+  const g = state.groups.find(x => x.id === state.currentLink.groupId); if (!g) return;
+  const items = parseDouyinData(raw); if (!items.length) { showToast('错误', '未解析到有效链接', 'error'); return; }
+  const existing = new Set(g.links.map(l => l.url)); const base = Date.now(); let added = 0, skipped = 0;
+  items.forEach((it, i) => { if (existing.has(it.url)) { skipped++; return; } g.links.push({ id: generateId(), title: it.title, url: it.url, note: '', tags: it.tags, rawText: it.rawText || '', createdAt: new Date(base + i).toISOString() }); existing.add(it.url); added++; });
+  g.links = sortByCreatedAt(g.links); saveToStorage(); state.batchInput = ''; g.collapsed = false;
+  showToast('成功', `批量导入 ${added} 条${skipped ? `，跳过 ${skipped} 条重复` : ''}`); if (added > 0) closeLinkModal();
+}
+function confirmDeleteLink(gid, lid) { const g = state.groups.find(x => x.id === gid); if (!g) return; const link = g.links.find(l => String(l.id) === String(lid)); if (!link) { showToast('错误', '未找到要删除的链接', 'error'); return; } state.confirmMessage = `确定要删除链接"${link.title}"吗？`; state.deleteAction = () => { g.links = g.links.filter(l => String(l.id) !== String(lid)); saveToStorage(); showToast('成功', `已删除链接"${link.title}"`); render(); }; state.showConfirmModal = true; render(); }
+function executeDelete() { if (typeof state.deleteAction === 'function') { const fn = state.deleteAction; state.deleteAction = null; fn(); } state.showConfirmModal = false; render(); }
+async function copyLink(gid, lid) { const g = state.groups.find(x => x.id === gid); if (!g) return; const l = g.links.find(x => String(x.id) === String(lid)); if (!l) return; try { await navigator.clipboard.writeText(l.url); showToast('已复制', '链接已复制到剪贴板', 'info'); } catch { const t = document.createElement('textarea'); t.value = l.url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast('已复制', '链接已复制到剪贴板', 'info'); } }
+function openExportModal(fmt) { state.exportFormat = fmt; state.exportFilename = fmt === 'smm' ? (state.globalDocDate || 'douyin-links') : `douyin-links-${state.globalDocDate}`; state.showExportModal = true; render(); focusFirstInput('export'); }
+function executeExport() {
+  const fn = state.exportFilename.trim(); if (!fn) { showToast('错误', '请输入文件名', 'error'); return; }
+  let content, mime, ext;
+  if (state.exportFormat === 'json') { content = JSON.stringify({ version: '2.0', docDate: state.globalDocDate, groups: state.groups }, null, 2); mime = 'application/json'; ext = 'json'; }
+  else if (state.exportFormat === 'smm') { content = convertToSmm(); mime = 'application/json'; ext = 'smm'; }
+  else { content = convertToMarkdownTable(); mime = 'text/markdown'; ext = 'md'; }
+  const blob = new Blob([content], { type: mime }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${fn}.${ext}`; a.click(); URL.revokeObjectURL(a.href);
+  showToast('成功', `文件已导出为 ${fn}.${ext}`); state.showExportModal = false; render();
+}
+function convertToSmm() {
+  const baseTheme = { template: 'default', config: { paddingX: 15, paddingY: 5, imgMaxWidth: 200, imgMaxHeight: 100, iconSize: 20, lineWidth: 1, lineColor: '#C8102E', lineDasharray: 'none', lineFlow: false, lineStyle: 'straight', rootLineKeepSameInCurve: true, lineRadius: 5, showLineMarker: false, backgroundColor: '#fafafa', root: { shape: 'rectangle', fillColor: '#C8102E', color: '#fff', fontSize: 16, fontWeight: 'bold', borderRadius: 5 }, second: { shape: 'rectangle', marginX: 100, marginY: 40, fillColor: '#fff', color: '#565656', borderColor: '#C8102E', borderWidth: 1, borderRadius: 5 }, node: { shape: 'rectangle', marginX: 50, marginY: 0, fillColor: 'transparent', color: '#6a6d6c', fontSize: 14, borderColor: 'transparent' } } };
+  const mkNode = (text, children = []) => ({ data: { text: `<p>${escapeHtml(text)}</p>`, uid: generateId(), richText: true, expand: true, isActive: false }, children });
+  const rootNode = mkNode(state.globalDocDate || '未设置日期');
+  state.groups.forEach(group => { if (!group.links.length) return; const groupNode = mkNode(group.name); group.links.forEach(link => { const linkNode = mkNode(link.rawText || link.url); linkNode.children.push(mkNode('标题', [mkNode(link.title || '未命名链接')])); linkNode.children.push(mkNode('标签', link.tags?.length ? link.tags.map(t => mkNode(t)) : [mkNode('无标签')])); linkNode.children.push(mkNode('完整内容', [mkNode(link.url)])); if (link.note) linkNode.children.push(mkNode('备注', [mkNode(link.note)])); groupNode.children.push(linkNode); }); rootNode.children.push(groupNode); });
+  return JSON.stringify({ root: rootNode, layout: 'logicalStructure', theme: baseTheme, view: { transform: { scaleX: 1, scaleY: 1, shear: 0, rotate: 0, translateX: -198, translateY: 0, originX: 0, originY: 0, a: 1, b: 0, c: 0, d: 1, e: -198, f: 0 }, state: { scale: 1, x: -198, y: 0, sx: -198, sy: 0 } } }, null, 2);
+}
+function escapeMdCell(s) { return (s || '').toString().replace(/\|/g, '\\|').replace(/\n/g, '<br>'); }
+function convertToMarkdownTable() {
+  let md = `---\ntitle: 抖音链接整理\ndate: ${state.globalDocDate}\ntags:\n  - 抖音收藏\n  - 链接整理\n---\n\n\n> 文档日期：${state.globalDocDate} | 导出时间：${new Date().toLocaleString('zh-CN')}\n\n`;
+  state.groups.forEach(g => { md += `# ${g.name}\n\n\n| 序号 | 标题 | 标签 | URL | 完整链接 |\n| --- | --- | --- | --- | --- |\n`; g.links.forEach((l, idx) => { const tags = l.tags?.length ? l.tags.map(t => `#${escapeMdCell(t)}`).join(', ') : '-'; md += `| ${idx + 1} | ${escapeMdCell(l.title)} | ${tags} | ${l.url} | ${escapeMdCell(l.rawText || '-') || '-'} |\n`; }); md += '\n'; });
+  return md;
+}
+function importData(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = (ev) => { try { const data = JSON.parse(ev.target.result); const rawGroups = data.groups || (Array.isArray(data) ? data : null); if (!rawGroups || !Array.isArray(rawGroups)) { showToast('错误', '数据格式不正确', 'error'); return; } const normalized = normalizeGroups(rawGroups); if (!normalized.length) { showToast('错误', '未找到有效分组', 'error'); return; } state.globalDocDate = data.docDate || new Date().toISOString().split('T')[0]; state.groups = normalized; sortAll(); saveToStorage(); showToast('成功', `已导入 ${normalized.length} 个分组`); render(); } catch { showToast('错误', '文件解析失败', 'error'); } }; r.readAsText(file); e.target.value = ''; }
+function toggleGroupCollapse(gid) { const g = state.groups.find(x => x.id === gid); if (!g) return; g.collapsed = !g.collapsed; saveToStorage(); render(); }
+function removeTag(idx) { state.currentLink.tags.splice(idx, 1); updateLinkFormUI(); }
+function autoParse() { const text = state.currentLink.rawInput; if (!text || !text.trim()) return; const first = parseDouyinEntry(text.trim().split(/\n\s*\n/)[0]); if (first.url) state.currentLink.url = first.url; if (first.title) state.currentLink.title = first.title; if (first.tags.length) state.currentLink.tags = first.tags; state.currentLink.rawText = text.trim(); }
+function focusFirstInput(kind) { setTimeout(() => { const map = { group: 'groupNameInput', link: 'rawInputRef', export: 'exportFilename' }; const el = document.getElementById(map[kind]); if (el) { el.focus(); el.select(); } }, 60); }
+
+// ==================== 拖拽排序 ====================
+let dragState = null;
+function initSortable() {
+  document.querySelectorAll('.group-card').forEach(card => { const handle = card.querySelector('.drag-handle[data-drag="group"]'); if (!handle) return; card.setAttribute('draggable', 'false'); handle.addEventListener('pointerdown', (e) => startDrag(e, card, 'group')); });
+  document.querySelectorAll('.link-card').forEach(card => { const handle = card.querySelector('.drag-handle[data-drag="link"]'); if (!handle) return; card.setAttribute('draggable', 'false'); handle.addEventListener('pointerdown', (e) => startDrag(e, card, 'link')); });
+}
+function startDrag(e, el, type) {
+  e.preventDefault(); const rect = el.getBoundingClientRect(); const clone = el.cloneNode(true);
+  clone.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;z-index:9999;pointer-events:none;opacity:.8;box-shadow:0 12px 32px rgba(0,0,0,.2)`;
+  document.body.appendChild(clone); el.classList.add('dragging');
+  dragState = { type, el, clone, offsetY: e.clientY - rect.top, moved: false };
+  const onMove = (ev) => { if (!dragState) return; dragState.moved = true; dragState.clone.style.top = (ev.clientY - dragState.offsetY) + 'px'; document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over')); const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(type === 'group' ? '.group-card' : '.link-card'); if (target && target !== dragState.el) target.classList.add('drag-over'); };
+  const onUp = (ev) => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); if (!dragState) return; const { type, el, clone, moved } = dragState; clone.remove(); el.classList.remove('dragging'); document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over')); const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(type === 'group' ? '.group-card' : '.link-card'); if (moved && target && target !== el) handleDrop(type, el, target); dragState = null; };
+  document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp);
+}
+function handleDrop(type, sourceEl, targetEl) {
+  if (type === 'group') {
+    const srcIdx = state.groups.findIndex(g => g.id === sourceEl.dataset.groupId);
+    const tgtIdx = state.groups.findIndex(g => g.id === targetEl.dataset.groupId);
+    if (srcIdx < 0 || tgtIdx < 0 || srcIdx === tgtIdx) return;
+    const [item] = state.groups.splice(srcIdx, 1); state.groups.splice(tgtIdx, 0, item);
+    const base = Date.now(); state.groups.forEach((g, i) => { g.createdAt = new Date(base + i).toISOString(); });
+    saveToStorage(); render();
+  } else {
+    const fg = state.groups.find(g => g.id === sourceEl.dataset.gid);
+    const tg = state.groups.find(g => g.id === targetEl.dataset.gid);
+    if (!fg || !tg) return;
+    const srcIdx = fg.links.findIndex(l => String(l.id) === String(sourceEl.dataset.linkId));
+    if (srcIdx < 0) return;
+    const [item] = fg.links.splice(srcIdx, 1);
+    if (sourceEl.dataset.gid === targetEl.dataset.gid) {
+      const tgtIdx = tg.links.findIndex(l => String(l.id) === String(targetEl.dataset.linkId));
+      tg.links.splice(tgtIdx >= 0 ? tgtIdx : tg.links.length, 0, item);
+    } else {
+      tg.links.push(item);
+      if (targetEl.dataset.linkId) { const tgtIdx = tg.links.findIndex(l => String(l.id) === String(targetEl.dataset.linkId)); if (tgtIdx >= 0) { tg.links.splice(tgtIdx, 1); tg.links.splice(tgtIdx, 0, item); } }
+    }
+    const base = Date.now(); fg.links.forEach((l, i) => { l.createdAt = new Date(base + i).toISOString(); }); tg.links.forEach((l, i) => { l.createdAt = new Date(base + i + 1000).toISOString(); });
+    saveToStorage(); if (sourceEl.dataset.gid !== targetEl.dataset.gid) showToast('移动成功', `已从"${fg.name}"移动到"${tg.name}"`); render();
+  }
+}
+
+// ==================== 键盘 ====================
+document.addEventListener('keydown', (e) => {
+  const modal = state.showConfirmModal ? 'confirm' : state.showExportModal ? 'export' : state.showShortcutsModal ? 'shortcuts' : (state.showAddLinkModal || state.showEditLinkModal) ? 'link' : (state.showAddGroupModal || state.showEditGroupModal) ? 'group' : null;
+  if ((e.ctrlKey || e.metaKey) && (e.key === '[' || e.key === ']')) { if (!modal) { e.preventDefault(); openAddGroupModal(); } return; }
+  if (!modal) return;
+  const isTextarea = e.target.tagName === 'TEXTAREA';
+  if (e.key === 'Escape') { e.preventDefault(); if (modal === 'confirm') { state.showConfirmModal = false; state.deleteAction = null; } else if (modal === 'export') state.showExportModal = false; else if (modal === 'shortcuts') state.showShortcutsModal = false; else if (modal === 'link') { closeLinkModal(); return; } else if (modal === 'group') { closeGroupModal(); return; } render(); return; }
+  if (e.key === 'Enter') {
+    if (modal === 'shortcuts') { e.preventDefault(); state.showShortcutsModal = false; render(); return; }
+    if (modal === 'confirm') { e.preventDefault(); executeDelete(); return; }
+    if (isTextarea) { if (e.ctrlKey || e.metaKey) { e.preventDefault(); if (modal === 'link') saveLink(); else if (modal === 'export') executeExport(); } return; }
+    if (modal === 'link') { e.preventDefault(); saveLink(); } else if (modal === 'group') { e.preventDefault(); saveGroup(); } else if (modal === 'export') { e.preventDefault(); executeExport(); }
+  }
+}, true);
+
+loadFromStorage();
+render();
+</script>
+</body>
+</html>
