@@ -1,1 +1,18 @@
 # 子仓库中的 .github/workflows/notify-parent.yml
+name: Notify Parent Repository
+
+on:
+  push:
+    branches: [main] # 根据子仓库实际主分支修改
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send repository_dispatch to parent
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.PARENT_REPO_PAT }}
+          repository: ChineseYouth123/news
+          event-type: submodule-updated
+          client-payload: '{"ref": "${{ github.ref }}", "sha": "${{ github.sha }}"}'
